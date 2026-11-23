@@ -278,6 +278,11 @@ for (const id of ['fb3', 'tp4', 'gr5', 'fb1', 'ppl6']) {
   ok(L(`resolvePlan(PLANS.${id}, defEq).every((d) => new Set(d.map((it) => it.ex)).size === d.length)`), `${id}: ningún ejercicio se repite en el mismo día`);
   ok(L(`resolvePlan(PLANS.${id}, fullEq).every((d) => d.every((it) => possible(it.ex, fullEq)))`), `${id}: con todo el equipo se arman todos los ejercicios`);
 }
+// Zona lumbar: ningún día de ningún plan junta dos ejercicios de torso inclinado sin apoyo (con cualquier equipo).
+for (const e of ['defEq', 'fullEq', '{ ...defEq, db: null, kb: [12] }', '{ ...defEq, db: null }'])
+  ok(L(`Object.values(PLANS).every((p) => resolvePlan(p, ${e}).every((d) => d.filter((it) => isBent(it.ex)).length <= 1))`), `ningún día junta dos ejercicios de torso inclinado (${e})`);
+eq(L('resolvePlan(PLANS.fb3, defEq)[2].map((it) => it.ex)'), ['bulgara', 'flexiones', 'remo_silla', 'pm_una_pierna', 'elev_t_piso', 'dead_bug'], 'fb3 Día C con mancuernas: remo en silla y elevaciones en T en vez de remo inclinado y pájaros');
+eq(L('resolveSlot("deltoides_post", defEq, { avoidBent: true, exclude: ["elev_t_piso", "elev_y_piso", "remo_toalla"] })'), 'pajaros', 'si el hueco no tiene otro posible, usa igual el de torso inclinado');
 eq(L('PLANS.fb2.name'), 'Full body 2 días', 'nombre de fb2');
 eq(L('PLANS.fb2.days.map((d) => d.name)'), ['Día A', 'Día B'], 'fb2 tiene los días A y B');
 ok(L('PLANS.fb2.days.every((d) => d.slots.length === 6 && d.slots.every((s) => s.sets === 3))'), 'fb2: 6 huecos por día, 3 series cada uno');

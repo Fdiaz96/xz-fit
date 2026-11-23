@@ -57,6 +57,25 @@ const dayIds = (st, d) => st.routine.fb2[d].map((it) => it.ex);
 const pinnedNotice = async () => (await toastText()).includes('ya no se puede');
 await page.goto(URL);
 
+// v1.33.0: la rutina guardada con dos ejercicios de torso inclinado en un día se rearma una vez; lo fijado queda.
+{
+  const eqDb = { db: { min: 2, max: 24, step: 2 }, kb: [], rings: false, bench: false, bar: false, band: false, machines: [] };
+  const C = (pinRemo) => [{ slot: 'unilateral', ex: 'bulgara', pinned: false }, { slot: 'empuje_inc', ex: 'flexiones', pinned: false }, { slot: 'traccion_h', ex: 'remo_inclinado', pinned: pinRemo },
+    { slot: 'bisagra', ex: 'pm_una_pierna', pinned: false }, { slot: 'deltoides_post', ex: 'pajaros', pinned: false }, { slot: 'abdominal', ex: 'dead_bug', pinned: false }];
+  // Los días A y B se arman como los armaría la app; el C es el que tenía antes de esta versión.
+  const bootFull = async (pinRemo) => {
+    await wipeDb();
+    const days = await page.evaluate(() => resolvePlan(PLANS.fb3, { db: { min: 2, max: 24, step: 2 }, kb: [], rings: false, bench: false, bar: false, band: false, machines: [] }, { getEx }).slice(0, 2));
+    await putData({ v: 1, onboarded: true, seenVersion: '1.32.5', profile: { name: 'L', sex: 'h', weight: '70', height: '', age: '30', exp: 'novato', days: 3 }, equip: eqDb,
+      zones: {}, lifts: {}, sessions: [], plan: { id: 'fb3', pos: 2, since: '2026-01-01' }, routine: { fb3: [...days, C(pinRemo)] } });
+    await page.reload(); await page.waitForTimeout(400);
+    return (await state()).routine.fb3[2].map((it) => it.ex);
+  };
+  ok(JSON.stringify(await bootFull(false)) === JSON.stringify(['bulgara', 'flexiones', 'remo_silla', 'pm_una_pierna', 'elev_t_piso', 'dead_bug']) && (await state()).fix?.bent === true,
+    'rutina guardada: el Día C deja un solo ejercicio de torso inclinado (remo en silla y elevaciones en T)');
+  ok((await bootFull(true))[2] === 'remo_inclinado', 'un remo inclinado que elegiste vos (fijado) queda');
+}
+
 // CK-5: la rutina editada pasa tal cual y fijada (con aros y banco, así todo sigue siendo posible)
 const myEx = { id: 'c_mio', name: 'Mi remo en polea', kind: 'peso', impl: 'db', cat: 'tiron', tag: [], start: 0, note: '' };
 const editedTpl = { A: ['goblet', 'press_banco', 'remo_silla', 'rdl', 'lateral', 'plancha'], B: ['swing', 'zancada', 'remo_aros', 'press_hombros', 'triceps', 'curl_martillo', 'c_mio'] };
@@ -395,6 +414,22 @@ ok(!(await pinnedNotice()), 'CK-12: el aviso no vuelve a aparecer al recargar');
 await click('[data-tab="train"]'); await click('[data-tab="home"]');
 ok(!(await pinnedNotice()), 'CK-12: ni al volver al inicio');
 
+// Restaurar una copia desde la bienvenida (después de borrar los datos del navegador): no hace falta pasar por el alta.
+{
+  await wipeDb(); await page.reload(); await page.waitForSelector('#onb[open]');
+  const copy = { app: 'tendon-fuerte', version: '1.32.5', data: { v: 1, onboarded: true, profile: { name: 'Copia', sex: 'h', weight: '70', height: '', age: '30', exp: 'novato', days: 3 },
+    equip: { db: { min: 2, max: 24, step: 2 }, kb: [], rings: false, bench: false, bar: false, band: false, machines: [] }, sessions: [{ id: 'k1', date: '2026-01-05', type: 'entreno', tpl: 'A', day: 0, items: [] }],
+    routine: {}, plan: { id: 'fb3', pos: 1 }, zones: {}, lifts: { rdl: { w: 14 } } } };
+  const chooser = page.waitForEvent('filechooser');
+  await click('#onb [data-action="import"]');
+  await (await chooser).setFiles({ name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(copy)) });
+  await page.waitForTimeout(200); await askYes(); await page.waitForTimeout(300);
+  const st = await state();
+  ok(!(await page.locator('#onb[open]').count()) && st.profile.name === 'Copia' && st.lifts.rdl.w === 14 && st.plan.id === 'fb3' && (await toastText()) === 'Copia restaurada.',
+    'desde la bienvenida se restaura una copia: se cierra el alta y vuelven el perfil, los pesos y el plan');
+  ok(!(await page.locator('#view-home .card:has-text("Novedades de la versión")').count()), 'después de restaurar no aparece la tarjeta de novedades');
+}
+
 // 1. Primer uso
 await page.goto(URL);
 await page.evaluate(() => new Promise((r) => { const q = indexedDB.deleteDatabase('tendon-fuerte'); q.onsuccess = q.onerror = q.onblocked = r; }));
@@ -650,6 +685,19 @@ if (await nextPlanned.count()) { await nextPlanned.click(); ok(/Día [AB], \d+ e
     await page.waitForTimeout(700);
     const nb = await page.locator('#wsheet .set.next').boundingBox(), rb = await page.locator('#rest').boundingBox();
     ok(nb.y > 60 && nb.y + nb.height <= rb.y, 'al tildar, la serie siguiente sube a la vista entre el encabezado y la barra');
+  }
+  // Fuera de orden: con el primer ejercicio a medias, tildar una serie de uno de abajo no sube la pantalla hasta el primero.
+  {
+    const reset = () => page.evaluate(() => { W.items.forEach((it) => it.rows.forEach((r) => (r.done = false))); stopRest(); renderWorkout(); });
+    await reset();
+    const last = await page.evaluate(() => W.items.length - 1);
+    const sel = `#wsheet [data-action="set-done"][data-i="${last}"][data-j="0"]`;
+    await page.locator(sel).scrollIntoViewIfNeeded();
+    const before = await page.locator('#wsheet .dlg').evaluate((d) => d.scrollTop);
+    await click(sel); await page.waitForTimeout(700);
+    const after = await page.locator('#wsheet .dlg').evaluate((d) => d.scrollTop);
+    ok(before > 200 && after >= before - 2, `tildar un ejercicio de abajo con otro de arriba a medias deja la pantalla donde estaba (${before} → ${after})`);
+    await reset();
   }
   if (ix.plank >= 0) {
     await page.evaluate(() => { W.items.forEach((it) => { if (it.ex.id !== 'plancha') it.rows.forEach((r) => (r.done = true)); }); renderWorkout(); });
@@ -1197,14 +1245,16 @@ const trainRep = fs.readFileSync(await (await dl).path(), 'utf8');
 if (SHOTS) fs.writeFileSync(`${SHOTS}/entrenos.html`, trainRep);
 ok(trainRep.includes('Mis entrenos') && trainRep.includes('Peso muerto rumano') && trainRep.includes('10 kg × 9 reps') && !trainRep.includes('rehabilitación'), '"Exportar mis entrenos" trae las sesiones con kg y reps');
 ok((await toastText()) === 'Informe descargado.', 'avisa al exportar los entrenos');
-// Con 4 entrenos o más y sin copia, Hoy recuerda guardarla; "Ahora no" la pospone.
+// Con algún entreno y sin copia, Hoy recuerda guardarla; "Ahora no" la pospone unos días.
 await page.evaluate(() => { S.backup = { last: '', snooze: '' }; render(); });
 await click('[data-tab="home"]');
 ok(await page.locator('#view-home .backup-ask').count() === 1, 'Hoy recuerda guardar una copia');
 await click('#view-home .backup-ask [data-action="backup-no"]');
 ok(await page.locator('#view-home .backup-ask').count() === 0 && (await state()).backup.snooze > await page.evaluate(() => today()), '"Ahora no" pospone el recordatorio');
 await page.evaluate(() => { S.backup = { last: addDays(today(), -40), snooze: '' }; render(); });
-ok(await page.locator('#view-home .backup-ask').count() === 1 && (await page.locator('#view-home .backup-ask').textContent()).includes('hace 40 días'), 'vuelve a recordarla si la última copia tiene más de un mes');
+ok(await page.locator('#view-home .backup-ask').count() === 1 && (await page.locator('#view-home .backup-ask').textContent()).includes('hace 40 días'), 'vuelve a recordarla si la última copia tiene más de una semana');
+await page.evaluate(() => { S.backup = { last: addDays(today(), -5), snooze: '' }; render(); });
+ok(await page.locator('#view-home .backup-ask').count() === 0, 'con una copia de hace 5 días no la recuerda');
 await page.evaluate(() => { S.backup = { last: today(), snooze: '' }; render(); });
 ok(await page.locator('#view-home .backup-ask').count() === 0, 'con una copia reciente no la recuerda');
 ok(await page.locator('[data-action="deload"]').count() === 1, 'sugiere semana de descarga con 2 ejercicios estancados');

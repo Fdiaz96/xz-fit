@@ -2,7 +2,7 @@
 // (IndexedDB). Los identificadores internos siguen siendo "tendon-fuerte" para no perder los datos ya guardados.
 // Protocolo de tendones del video de Jeremy Ethier con Keith Baar y Coach Q; reglas en logic.js, bocetos en figures.js.
 
-const APP_VERSION = '1.32.5';
+const APP_VERSION = '1.33.0';
 const DAY_NAMES = { lu: 'Lu', ma: 'Ma', mi: 'Mi', ju: 'Ju', vi: 'Vi', sa: 'Sá', do: 'Do' };
 const SIDES = { der: 'derecha', izq: 'izquierda', ambos: 'ambos lados' };
 const REST_SECS = 90, ISO_REST = 60;
@@ -74,6 +74,14 @@ function withDefaults(d) {
   out.routine = { fb2: routineFromTemplates({ ...TEMPLATES, ...templates }, out.equip) };
   out.plan = { ...out.plan, pos: next === 'B' ? 1 : 0, since: firstWorkout(d.sessions) };
   return out;
+}
+// v1.33.0: a lo sumo un ejercicio de torso inclinado sin apoyo por día. Las rutinas guardadas (o restauradas de una
+// copia anterior) se rearman una vez; lo que elegiste vos (fijado) y tus ejercicios propios quedan igual.
+function fixBent() {
+  if (S.fix?.bent) return false;
+  for (const [id, r] of Object.entries(S.routine)) if (PLANS[id] && r?.length === PLANS[id].days.length) S.routine[id] = refreshUnpinned(PLANS[id], r, S.equip, engineOpts());
+  S.fix = { ...S.fix, bent: true };
+  return true;
 }
 let saving = Promise.resolve();
 function persist() { const snap = JSON.parse(JSON.stringify(S)); saving = saving.then(() => db.set('data', snap)).catch((e) => toast('No se pudo guardar: ' + e.message)); return saving; }
@@ -147,9 +155,10 @@ function showTab(t) {
 }
 // La pestaña Dolor aparece con el modo dolor o alguna zona marcada; desde Ajustes se llega igual.
 const hasPainTab = () => S.painMode || Object.keys(S.zones).length > 0;
-// Recordar la copia cada tanto: con 4 entrenos o más, si nunca guardaste una o pasó más de un mes (y no dijiste "Ahora no" hace poco).
-const BACKUP_EVERY = 30;
-const backupDue = (t) => S.sessions.filter((s) => s.type === 'entreno').length >= 4 && backupAge(t) > BACKUP_EVERY && !(S.backup.snooze > t);
+// Recordar la copia: desde el primer entreno, si nunca guardaste una o pasó más de una semana (y no dijiste "Ahora no" hace poco).
+// Borrar los datos del navegador borra todo, aunque la app esté instalada: la copia es lo único que lo recupera.
+const BACKUP_EVERY = 7;
+const backupDue = (t) => S.sessions.some((s) => s.type === 'entreno') && backupAge(t) > BACKUP_EVERY && !(S.backup.snooze > t);
 function render() {
   const painTab = document.querySelector('.tabbar [data-tab="tendons"]');
   // Si desaparece mientras estás en ella, volvés a Hoy.
@@ -431,7 +440,7 @@ function renderHome() {
       <div class="btns"><button class="cta" data-action="level-up" data-v="${lvl.next}">Cambiar experiencia</button></div>
       <button class="link" data-action="level-no">Ahora no</button></div>`;
   }
-  if (backupDue(t)) h += `<div class="card ask backup-ask"><h3>¿Guardás una copia?</h3><p class="muted small">Tus datos quedan solo en este teléfono. ${lastBackupText(t)} Guardala en Drive, el correo o WhatsApp.</p><div class="btns"><button class="cta" data-action="export">Guardar copia</button></div><button class="link" data-action="backup-no">Ahora no</button></div>`;
+  if (backupDue(t)) h += `<div class="card ask backup-ask"><h3>¿Guardás una copia?</h3><p class="muted small">Tus datos quedan solo en este teléfono: si borrás los datos del navegador, se pierden. ${lastBackupText(t)} Guardala en Drive, el correo o WhatsApp.</p><div class="btns"><button class="cta" data-action="export">Guardar copia</button></div><button class="link" data-action="backup-no">Ahora no</button></div>`;
   if (S.onboarded && S.seenVersion !== APP_VERSION && S.seenVersion !== '') h += `<div class="card ask"><div class="row"><h3>Novedades de la versión ${APP_VERSION}</h3><button class="link" data-action="news-seen" aria-label="Cerrar">✕</button></div><button class="link" data-action="news">Ver qué cambió</button></div>`;
   h += installCard();
   $('view-home').innerHTML = h;
@@ -954,11 +963,19 @@ function setDone(i, j) {
   // Descansa mientras quede alguna serie del entreno (también al pasar al ejercicio siguiente), lo que pide este ejercicio.
   // Con la última serie hecha no hay nada que esperar: se corta el descanso que viniera corriendo.
   if (r.done) W.items.some((x) => x.rows.some((y) => !y.done)) ? startRest(restSecs(it.ex, S.prefs.rest || REST_SECS)) : stopRest();
-  if (r.done) showNextSet();
+  if (r.done) showNextSet(i, j);
 }
 // Lleva la serie que sigue a la vista, entre el encabezado y la barra de descanso, si quedó tapada o fuera de pantalla.
-function showNextSet() {
-  const sc = $('wsheet').querySelector('.dlg'), set = sc?.querySelector('.set.next');
+// Es la pendiente que sigue a la que tocaste (en ese ejercicio o en los de abajo): si hacés los ejercicios en otro
+// orden, no te sube a uno anterior que quedó a medias; sin ninguna pendiente más abajo, la pantalla no se mueve.
+function showNextSet(i, j) {
+  let at = null;
+  for (let a = i; a < W.items.length && !at; a++) {
+    const b = W.items[a].rows.findIndex((x, n) => !x.done && (a > i || n > j));
+    if (b >= 0) at = [a, b];
+  }
+  const sc = $('wsheet').querySelector('.dlg');
+  const set = at && sc?.querySelector(`[data-action="set-done"][data-i="${at[0]}"][data-j="${at[1]}"]`)?.closest('.set');
   if (!set) return;
   const head = sc.querySelector('.dlg-head').getBoundingClientRect().bottom + 8, bar = $('rest');
   const foot = (bar.hidden ? innerHeight : bar.getBoundingClientRect().top) - 12, r = set.getBoundingClientRect();
@@ -1705,7 +1722,6 @@ function renderSettings() {
     <p class="muted small">Tus datos quedan solo en este teléfono. Guardá una copia de vez en cuando (Drive, correo, WhatsApp).</p>
     <div class="btns"><button class="sec" data-action="export">Guardar copia</button><button class="sec" data-action="import">Restaurar copia</button></div>
     <p class="small backup-last${backupAge(today()) > BACKUP_EVERY && S.sessions.length ? ' due' : ''}">${lastBackupText(today())}</p>
-    <input type="file" id="import-file" accept=".json,application/json" hidden>
     <p class="faint small" id="persist-status"></p></div>
   <h2>Fuentes</h2><div class="card small">
     <p class="muted">Protocolo de tendones basado en:</p><ul>${SOURCES.map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join('')}</ul>
@@ -1851,7 +1867,7 @@ function renderOnb() {
       <span class="switch"><input type="checkbox" data-action="onb-care" ${onbCare ? 'checked' : ''} aria-label="Activar el cuidado ahora"><i></i></span></label></div>` : ''}
     <p class="faint small">El modo dolor se prende y se apaga cuando quieras en la pestaña Dolor. Usa el protocolo de isométricos del video de Jeremy Ethier con el investigador Keith Baar y el fisioterapeuta Coach Q. No reemplaza a un profesional.</p>`;
   }
-  dlg('onb').html = `<div class="dlg">${steps}${body}<div class="btns" style="margin-top:16px">${onbStep ? '<button class="sec" data-action="onb-back">Atrás</button>' : ''}<button class="cta" data-action="onb-next">${onbStep === 0 ? 'Armar mi rutina' : onbStep === ONB_STEPS - 1 ? 'Ver mi rutina' : 'Siguiente'}</button></div></div>`;
+  dlg('onb').html = `<div class="dlg">${steps}${body}<div class="btns" style="margin-top:16px">${onbStep ? '<button class="sec" data-action="onb-back">Atrás</button>' : ''}<button class="cta" data-action="onb-next">${onbStep === 0 ? 'Armar mi rutina' : onbStep === ONB_STEPS - 1 ? 'Ver mi rutina' : 'Siguiente'}</button></div>${onbStep === 0 ? '<p class="small onb-restore">¿Ya la usabas? <button class="link" data-action="import">Restaurar una copia</button></p>' : ''}</div>`;
   calmMotion($('onb'));
 }
 // Cambiar de paso: el aviso del paso anterior no pasa al nuevo y se arranca desde arriba.
@@ -1872,7 +1888,7 @@ function onbNext() {
   if (activeZones().length) S.painMode = onbCare;
   // La rutina se arma con el equipo elegido en el alta, y el plan (con su rampa de entrada) empieza hoy.
   resetRoutine(); S.plan.pos = 0; S.plan.since = today();
-  S.onboarded = true; S.seenVersion = APP_VERSION; persist();
+  S.onboarded = true; S.seenVersion = APP_VERSION; S.fix = { ...S.fix, bent: true }; persist();
   navigator.storage?.persist?.();
   $('onb').close(); render();
 }
@@ -1900,7 +1916,7 @@ async function exportData() {
   S.backup = data.backup; persist(); render(); toast('Copia guardada.');
 }
 const backupAge = (t) => (S.backup.last ? Math.round((parseDay(t) - parseDay(S.backup.last)) / 864e5) : Infinity);
-// "Última copia: hoy", "ayer" o la fecha; si pasó más de un mes, también cuántos días hace.
+// "Última copia: hoy", "ayer" o la fecha; si pasó más de una semana, también cuántos días hace.
 function lastBackupText(t) {
   const n = backupAge(t);
   if (n === Infinity) return 'Todavía no guardaste ninguna copia.';
@@ -1912,7 +1928,10 @@ async function importData(file) {
     if (!d.profile || !Array.isArray(d.sessions)) throw new Error('no es una copia de XZ Fit');
     const n = d.sessions.length;
     if (!await ask({ title: '¿Restaurar esta copia?', text: `Tus datos de este teléfono se reemplazan por los de la copia (${n === 1 ? '1 sesión' : `${n} sesiones`}). Lo que anotaste después de guardarla se pierde.`, keep: 'Mantener mis datos', go: 'Restaurar copia' })) return;
-    clearLive(); S = withDefaults(d); S.onboarded = true; applyTheme(); await persist(); render(); toast('Copia restaurada.');
+    // Desde la bienvenida también se restaura: la copia trae el perfil, así que el alta se cierra.
+    clearLive(); S = withDefaults(d); S.onboarded = true; S.seenVersion = APP_VERSION; fixBent(); applyTheme(); await persist();
+    if ($('onb').open) $('onb').close();
+    render(); toast('Copia restaurada.');
   } catch (e) { toast('No se pudo leer el archivo: ' + e.message); }
 }
 
@@ -1982,7 +2001,7 @@ document.addEventListener('click', (e) => {
     'hist-recs': () => { histRecAll = !histRecAll; renderHistory(); },
     'report': () => shareReport(`informe-xz-fit-${today()}.html`, reportHTML()),
     'export-train': () => shareReport(`entrenos-xz-fit-${today()}.html`, trainingHTML()),
-    'backup-no': () => { S.backup.snooze = addDays(today(), 14); persist(); render(); },
+    'backup-no': () => { S.backup.snooze = addDays(today(), 3); persist(); render(); },
     'week-day': () => { homePeek = homePeek === d.v ? '' : d.v; renderHome(); },
     'news-seen': () => { S.seenVersion = APP_VERSION; persist(); render(); },
     'pain-val': () => { P.vals[d.zone] = +d.n; renderPain(); },
@@ -2024,7 +2043,8 @@ document.addEventListener('click', (e) => {
     'set-exp': () => { S.profile.exp = d.v; persist(); $('onb').open ? renderOnb() : render(); },
     'ics': () => shareFile('xz-fit.ics', icsText(S.rem, S.painMode, today()), 'text/calendar'),
     'export': exportData,
-    'import': () => $('import-file').click(),
+    // El selector de archivo va dentro del diálogo abierto (la bienvenida): afuera de un modal no se puede tocar.
+    'import': () => { const f = $('import-file'); overlayHost().appendChild(f); f.click(); },
     'reset': () => { wipeQ = ''; confirmWipe(); },
     'wipe-backup': async () => { await exportData(); if ($('wipesheet').open) confirmWipe(); },
     'wipe-go': wipeAll,
@@ -2137,6 +2157,7 @@ window.addEventListener('appinstalled', () => { installEvt = null; toast('¡App 
 (async () => {
   try { const d = await db.get('data'); if (d) S = withDefaults(d); } catch (e) { toast('No se pudo abrir la base de datos: ' + e.message); }
   try { if (S.onboarded) LIVE = reviveLive(await db.get('live')); } catch {}
+  if (S.onboarded && fixBent()) persist();
   applyTheme();
   if (!S.onboarded || !S.seenVersion) { S.seenVersion = S.onboarded ? '1.2.0' : APP_VERSION; }   // quien ya usaba la app ve las novedades nuevas
   render();

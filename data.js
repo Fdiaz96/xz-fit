@@ -116,7 +116,7 @@ const EXERCISES = {
     fig: { a: { N: [130, 84], P: [88, 92], E1: [128, 108], W1: [131, 132], E2: [132, 100], W2: [140, 115], K1: [84, 121], F1: [80, 150], K2: [96, 122], F2: [100, 150] }, b: { E1: [112, 76], W1: [118, 98] }, props: [{ t: 'db', at: 'W1' }], scene: [{ t: 'chair', x: 130, y: 115, w: 40, back: 'right' }] },
   },
   rdl: {
-    name: 'Peso muerto rumano con mancuernas', kind: 'peso', impl: 'db', ratio: 0.25, lower: true, tag: ['codo_lat', 'muneca'], alt: 'puente',
+    name: 'Peso muerto rumano con mancuernas', kind: 'peso', bent: true, impl: 'db', ratio: 0.25, lower: true, tag: ['codo_lat', 'muneca'], alt: 'puente',
     cues: ['Mancuernas pegadas a las piernas, rodillas apenas flexionadas.', 'Llevá la cadera atrás hasta sentir los isquios, espalda recta.'],
     fig: { a: { ...STAND, E1: [104, 68], W1: [106, 92] }, b: { N: [108, 62], P: [76, 88], E1: [104, 88], W1: [99, 113], K1: [96, 119], F1: [97, 150] }, props: [{ t: 'db', at: 'W1' }] },
   },
@@ -206,7 +206,7 @@ const HINGE = { N: [122, 70], P: [86, 94], K1: [96, 122], F1: [96, 150] };
 const LYING = { N: [60, 143], P: [103, 143], K1: [128, 118], F1: [138, 150] };
 Object.assign(EXERCISES, {
   remo_inclinado: {
-    name: 'Remo inclinado con dos mancuernas', kind: 'peso', impl: 'db', ratio: 0.22, cat: 'tiron', tag: ['codo_lat', 'muneca'], alt: 'remo_aros_iso',
+    name: 'Remo inclinado con dos mancuernas', kind: 'peso', bent: true, impl: 'db', ratio: 0.22, cat: 'tiron', tag: ['codo_lat', 'muneca'], alt: 'remo_aros_iso',
     cues: ['Cadera atrás, espalda recta, torso casi paralelo al piso.', 'Llevá los codos hacia la cadera, palmas enfrentadas.', 'Bajá controlando, sin redondear la espalda.'],
     fig: { a: { ...HINGE, E1: [122, 94], W1: [124, 118] }, b: { E1: [102, 82], W1: [112, 100] }, props: [{ t: 'db', at: 'W1' }] },
   },
@@ -225,7 +225,7 @@ Object.assign(EXERCISES, {
     fig: { a: { N: [72, 110], P: [106, 134], E1: [86, 124], W1: [104, 128], K1: [130, 114], F1: [136, 150] }, b: { P: [110, 112], E1: [88, 114], W1: [108, 106], K1: [136, 112] }, props: [{ t: 'db', at: 'W1' }], scene: [{ t: 'chair', x: 30, y: 112, w: 36, back: 'left' }] },
   },
   pajaros: {
-    name: 'Pájaros con mancuernas', kind: 'peso', impl: 'db', ratio: 0.04, cat: 'hombro', tag: ['hombro'],
+    name: 'Pájaros con mancuernas', kind: 'peso', bent: true, impl: 'db', ratio: 0.04, cat: 'hombro', tag: ['hombro'],
     cues: ['Cadera atrás, espalda recta, torso casi paralelo al piso.', 'Abrí los brazos hacia los costados con los codos apenas flexionados, hasta la altura de la espalda.', 'Apretá atrás 1 s y bajá despacio, sin tirar con el cuello.'],
     fig: { a: { ...HINGE, E1: [122, 94], W1: [124, 118] }, b: { E1: [120, 86], W1: [120, 96], z: { E: 30, W: 48 } }, props: [{ t: 'db', at: 'W1' }], cam: 75, pitch: 40 },
   },
@@ -260,7 +260,7 @@ Object.assign(EXERCISES, {
     fig: { a: { N: [136, 108], P: [96, 118], E1: [134, 128], W1: [136, 149], K1: [66, 131], F1: [36, 144], T1: [34, 150] }, b: { N: [136, 132], P: [96, 135], E1: [120, 136], K1: [64, 140], F1: [36, 146] }, dur: 2.4 },
   },
   pm_una_pierna: {
-    name: 'Peso muerto a una pierna', kind: 'peso', impl: 'db', ratio: 0.12, lower: true, cat: 'bisagra', tag: ['codo_lat', 'muneca'], alt: 'puente',
+    name: 'Peso muerto a una pierna', kind: 'peso', bent: true, impl: 'db', ratio: 0.12, lower: true, cat: 'bisagra', tag: ['codo_lat', 'muneca'], alt: 'puente',
     cues: ['Parado en una pierna, rodilla apenas flexionada.', 'Inclinate llevando la otra pierna atrás, en línea con el torso.', 'Volvé apretando el glúteo; apoyate en la pared si perdés el equilibrio.'],
     fig: { a: { ...STAND }, b: { N: [130, 80], P: [92, 90], E1: [128, 104], W1: [129, 128], K1: [96, 120], F1: [96, 150], K2: [62, 88], F2: [34, 86], T2: [30, 78] }, props: [{ t: 'db', at: 'W1' }] },
   },

@@ -2,6 +2,13 @@
 
 Todos los cambios de XZ Fit, del más nuevo al más viejo.
 
+## 1.33.0 — Menos carga lumbar, scroll quieto y copia más a mano
+
+- Un día de entreno lleva a lo sumo un ejercicio con el torso inclinado y sin apoyo (peso muerto, remo inclinado, pájaros). En el Día C de Full body 3 días, con mancuernas, el remo inclinado pasa a remo a un brazo apoyado en silla y los pájaros a elevaciones en T en el piso; con banda, a face pull. Tu rutina guardada se ajusta sola una vez; lo que elegiste vos en Editar rutina queda igual.
+- Al tildar una serie, la pantalla ya no salta a un ejercicio de arriba que quedó a medias: lleva a la vista la serie que sigue a la que tocaste, y si no queda ninguna más abajo, no se mueve.
+- La primera pantalla tiene "Restaurar una copia": si borraste los datos del navegador o cambiaste de teléfono, recuperás todo sin volver a cargar el perfil.
+- El recordatorio de guardar una copia aparece desde el primer entreno y cada semana (antes, con 4 entrenos y cada mes). Explica que borrar los datos del navegador borra todo, aunque la app esté instalada. "Ahora no" lo pospone 3 días.
+
 ## 1.32.5 — Textos más directos
 
 - El día de descanso, el inicio ya no muestra "Descansar también es parte del plan.": queda "Hoy descansás" y el próximo entreno.

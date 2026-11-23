@@ -75,17 +75,24 @@ const possible = (id, equip, getEx = libraryEx) => { const ex = getEx(id); retur
 // Primer ejercicio posible del hueco: prueba primero la preferencia del plan, saltea los excluidos y,
 // con bw, acepta solo los que se hacen con peso corporal. null = el hueco no tiene ejercicio posible.
 // Un hueco que no existe en SLOTS es un error de datos: falla fuerte (igual que resolvePlan), no devuelve null.
-function resolveSlot(slot, equip, { bw = false, exclude = [], pref = null, getEx = libraryEx } = {}) {
+// Con avoidBent, prefiere uno que no sea de torso inclinado sin apoyo; si el hueco no tiene otro posible, usa igual el primero.
+function resolveSlot(slot, equip, { bw = false, exclude = [], pref = null, avoidBent = false, getEx = libraryEx } = {}) {
   if (!SLOTS[slot]) throw new Error(`Hueco desconocido: ${slot}`);
   const candidates = [pref, ...SLOTS[slot].ex].filter((id) => id && !exclude.includes(id));
   // implFor solo se vuelve a evaluar con bw; sin bw alcanza con possible.
   const fits = (id) => possible(id, equip, getEx) && (!bw || implFor(getEx(id), equip) === 'bw');
-  return candidates.find(fits) ?? null;
+  return (avoidBent && candidates.find((id) => fits(id) && !isBent(id, getEx))) || (candidates.find(fits) ?? null);
 }
+// Torso inclinado sin apoyo (peso muerto, remo inclinado, pájaros): cargan la zona lumbar todo el ejercicio.
+const isBent = (id, getEx = libraryEx) => !!getEx(id)?.bent;
+// Un día lleva a lo sumo uno así: el de la bisagra, si el día la tiene; los otros huecos buscan una variante con apoyo
+// o acostado (remo en silla, elevaciones en T en el piso…). Junto con la bisagra cansan la zona lumbar.
+const bentTaken = (daySlots, items, slot, getEx) => (slot !== 'bisagra' && daySlots.some((s) => s.slot === 'bisagra')) || items.some((it) => isBent(it.ex, getEx));
 // Rutina recién armada desde los huecos del plan, sin fijados. La exclusión es por día (sin aros, A y B llevan remo en silla).
 // Un hueco sin ejercicio posible guarda igual un ejercicio (la preferencia o el primero del hueco) para mostrarlo como "Falta equipo".
 const resolvePlan = (plan, equip, opts = {}) => plan.days.map((day) => day.slots.reduce((items, { slot, ex: pref }) => {
-  const chosen = resolveSlot(slot, equip, { ...opts, pref: pref ?? null, exclude: items.map((it) => it.ex) });
+  const avoidBent = bentTaken(day.slots, items, slot, opts.getEx);
+  const chosen = resolveSlot(slot, equip, { ...opts, pref: pref ?? null, avoidBent, exclude: items.map((it) => it.ex) });
   return [...items, { slot, ex: chosen ?? pref ?? SLOTS[slot].ex[0], pinned: false }];
 }, []));
 // Re-resolución mínima de un día: solo cambia lo que dejó de ser posible y tiene hueco. Lo reemplazado queda sin fijar,
