@@ -2,6 +2,12 @@
 
 Todos los cambios de XZ Fit, del más nuevo al más viejo.
 
+## 1.34.0 — Día C con mancuernas
+
+- Dos ejercicios nuevos con dibujo: **pájaros sentado** (pecho apoyado sobre los muslos, una mancuerna en cada mano) y **crunch con mancuerna** (boca arriba, la mancuerna contra el pecho). Los dos llevan peso, así que suben con la doble progresión, y ninguno carga la zona lumbar.
+- En el Día C de Full body 3 días, las aperturas en T boca abajo pasan a pájaros sentado y el dead bug pasa a crunch con mancuerna. En el resto de los planes, el hueco de deltoides posterior también prefiere los pájaros sentado a los de pie.
+- Tu rutina guardada se ajusta sola una vez; lo que elegiste vos en Editar rutina queda igual. Los ejercicios anteriores siguen disponibles en Editar rutina.
+
 ## 1.33.0 — Menos carga lumbar, scroll quieto y copia más a mano
 
 - Un día de entreno lleva a lo sumo un ejercicio con el torso inclinado y sin apoyo (peso muerto, remo inclinado, pájaros). En el Día C de Full body 3 días, con mancuernas, el remo inclinado pasa a remo a un brazo apoyado en silla y los pájaros a elevaciones en T en el piso; con banda, a face pull. Tu rutina guardada se ajusta sola una vez; lo que elegiste vos en Editar rutina queda igual.

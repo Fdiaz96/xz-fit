@@ -71,9 +71,22 @@ await page.goto(URL);
     await page.reload(); await page.waitForTimeout(400);
     return (await state()).routine.fb3[2].map((it) => it.ex);
   };
-  ok(JSON.stringify(await bootFull(false)) === JSON.stringify(['bulgara', 'flexiones', 'remo_silla', 'pm_una_pierna', 'elev_t_piso', 'dead_bug']) && (await state()).fix?.bent === true,
-    'rutina guardada: el Día C deja un solo ejercicio de torso inclinado (remo en silla y elevaciones en T)');
+  ok(JSON.stringify(await bootFull(false)) === JSON.stringify(['bulgara', 'flexiones', 'remo_silla', 'pm_una_pierna', 'pajaros_sentado', 'crunch_db']) && (await state()).fix?.rev === 2,
+    'rutina guardada: el Día C deja un solo ejercicio de torso inclinado y pasa a pájaros sentado y crunch con mancuerna');
   ok((await bootFull(true))[2] === 'remo_inclinado', 'un remo inclinado que elegiste vos (fijado) queda');
+  // Quien ya tenía la v1.33.0 (Día C con aperturas en T y dead bug) también pasa a los de mancuerna; un dead bug fijado queda.
+  const from133 = async (pinBug) => {
+    await wipeDb();
+    const days = await page.evaluate(() => resolvePlan(PLANS.fb3, { db: { min: 2, max: 24, step: 2 }, kb: [], rings: false, bench: false, bar: false, band: false, machines: [] }, { getEx }).slice(0, 2));
+    const c = [['unilateral', 'bulgara'], ['empuje_inc', 'flexiones'], ['traccion_h', 'remo_silla'], ['bisagra', 'pm_una_pierna'], ['deltoides_post', 'elev_t_piso'], ['abdominal', 'dead_bug']]
+      .map(([slot, ex]) => ({ slot, ex, pinned: pinBug && ex === 'dead_bug' }));
+    await putData({ v: 1, onboarded: true, seenVersion: '1.33.0', fix: { bent: true }, profile: { name: 'L', sex: 'h', weight: '70', height: '', age: '30', exp: 'novato', days: 3 }, equip: eqDb,
+      zones: {}, lifts: {}, sessions: [], plan: { id: 'fb3', pos: 2, since: '2026-01-01' }, routine: { fb3: [...days, c] } });
+    await page.reload(); await page.waitForTimeout(400);
+    return (await state()).routine.fb3[2].map((it) => it.ex).slice(4);
+  };
+  ok(JSON.stringify(await from133(false)) === '["pajaros_sentado","crunch_db"]', 'desde la v1.33.0: aperturas en T y dead bug pasan a pájaros sentado y crunch con mancuerna');
+  ok(JSON.stringify(await from133(true)) === '["pajaros_sentado","dead_bug"]', 'desde la v1.33.0: un dead bug fijado queda');
 }
 
 // CK-5: la rutina editada pasa tal cual y fijada (con aros y banco, así todo sigue siendo posible)

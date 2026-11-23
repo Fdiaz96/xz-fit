@@ -373,6 +373,19 @@ Object.assign(EXERCISES, {
     fig: { a: { ...PRONE, E1: [134, 147], W1: [134, 148] }, b: { E1: [134, 139], W1: [134, 132] }, z: { E: 32, W: 55 } },
   },
 });
+// Con mancuerna y sin cargar la zona lumbar: el pecho apoyado en los muslos y la espalda apoyada en el piso.
+Object.assign(EXERCISES, {
+  pajaros_sentado: {
+    name: 'Pájaros sentado', kind: 'peso', impl: 'db', ratio: 0.04, cat: 'hombro', tag: ['hombro'],
+    cues: ['Sentado en el borde de una silla, pecho apoyado sobre los muslos y una mancuerna a cada lado de los pies.', 'Abrí los brazos hacia los costados con los codos apenas flexionados, hasta la altura de los hombros.', 'Apretá atrás 1 s y bajá despacio. El pecho no se despega de las piernas.'],
+    fig: { a: { N: [134, 96], P: [92, 108], E1: [124, 120], W1: [122, 140], K1: [128, 110], F1: [130, 150] }, b: { E1: [126, 104], W1: [124, 112], z: { E: 34, W: 52 } }, props: [{ t: 'db', at: 'W1' }], scene: [CHAIR_SEAT], cam: 70, pitch: 30 },
+  },
+  crunch_db: {
+    name: 'Crunch con mancuerna', kind: 'peso', impl: 'db', ratio: 0.1, cat: 'core', tag: [],
+    cues: ['Boca arriba, rodillas flexionadas y pies en el piso, una mancuerna sostenida contra el pecho.', 'Despegá los hombros del piso llevando las costillas hacia la cadera; la zona lumbar queda apoyada.', 'Pausa 1 s arriba y bajá despacio.'],
+    fig: { a: { ...LYING, E1: [86, 132], W1: [74, 132] }, b: { N: [74, 124], E1: [96, 120], W1: [84, 116] }, props: [{ t: 'db', at: 'W1' }] },
+  },
+});
 // Rehabilitación: alternativas por zona y fase (el usuario elige; la primera es la del video).
 Object.assign(EXERCISES, {
   iso_rot_ext_pared: {
@@ -434,9 +447,9 @@ Object.entries({
   calves: ['iso_talones', 'talones_lenta', 'gemelos_1pierna', 'iso_gemelo_sentado'],
   'chest triceps': ['press_suelo', 'press_banco', 'flexiones', 'flex_declinadas'], 'triceps chest': ['flex_cerradas'],
   'back biceps': ['remo_silla', 'remo_inclinado', 'remo_aros', 'remo_aros_iso', 'dominadas', 'remo_toalla', 'remo_mesa'],
-  'hams glutes lumbar': ['rdl', 'pm_una_pierna'], 'glutes hams': ['swing', 'puente', 'hip_thrust', 'puente_bw', 'puente_1pierna'], abs: ['plancha', 'dead_bug'],
+  'hams glutes lumbar': ['rdl', 'pm_una_pierna'], 'glutes hams': ['swing', 'puente', 'hip_thrust', 'puente_bw', 'puente_1pierna'], abs: ['plancha', 'dead_bug', 'crunch_db'],
   'delt triceps': ['press_hombros', 'pica'], 'biceps forearm': ['curl_martillo'], biceps: ['curl_iso', 'curl_concentrado', 'curl_mesa'],
-  triceps: ['triceps', 'patada_triceps', 'press_frances', 'fondos_silla'], 'delt back': ['face_pull', 'pajaros', 'elev_y_piso', 'elev_t_piso'], 'back chest': ['pullover'],
+  triceps: ['triceps', 'patada_triceps', 'press_frances', 'fondos_silla'], 'delt back': ['face_pull', 'pajaros_sentado', 'pajaros', 'elev_y_piso', 'elev_t_piso'], 'back chest': ['pullover'],
 }).forEach(([m, ids]) => ids.forEach((id) => (EXERCISES[id].mus = m.split(' '))));
 
 // Rango de repeticiones de la doble progresión según el tipo de ejercicio (Mono Culturista). Sin dato, logic.js usa [8, 12].
@@ -447,7 +460,8 @@ Object.entries({
     'dominadas', 'rdl', 'swing', 'pm_una_pierna', 'zancada', 'bulgara', 'hip_thrust', 'puente',
     'pica', 'flex_declinadas', 'flex_cerradas', 'fondos_silla', 'remo_toalla', 'remo_mesa'],
   aislamiento: ['curl_martillo', 'curl_concentrado', 'triceps', 'patada_triceps', 'press_frances', 'pullover', 'elev_frontal', 'gemelos_1pierna', 'curl_mesa'],
-  deltoides: ['lateral', 'face_pull', 'pajaros', 'rot_ext_banda', 'elev_y_piso', 'elev_t_piso'],
+  abdominal: ['crunch_db'],
+  deltoides: ['lateral', 'face_pull', 'pajaros_sentado', 'pajaros', 'rot_ext_banda', 'elev_y_piso', 'elev_t_piso'],
   // Sin peso, las piernas necesitan más repeticiones para llegar cerca del fallo.
   piernas_sin_peso: ['sentadilla_bw', 'zancada_bw', 'puente_bw', 'puente_1pierna'],
 }).forEach(([type, ids]) => ids.forEach((id) => { EXERCISES[id].reps = [...REP_RANGE[type]]; EXERCISES[id].rtype = type; }));
@@ -464,7 +478,7 @@ EXERCISES.prono_lenta.fig.roll = [-45, 45];   // 90° en total: 45° hacia palma
 // Manos juntas (una sola pesa con las dos manos) o apoyadas en la cadera: distancia de codos y manos al centro del cuerpo.
 Object.entries({
   goblet: { E: 10, W: 4 }, goblet_lenta: { E: 10, W: 4 }, sumo_kb: { E: 9, W: 3 }, swing: { E: 9, W: 3 }, triceps: { E: 9, W: 3 },
-  pullover: { E: 10, W: 3 }, puente: { W: 9 }, hip_thrust: { W: 9 },
+  pullover: { E: 10, W: 3 }, puente: { W: 9 }, hip_thrust: { W: 9 }, crunch_db: { E: 10, W: 3 },
 }).forEach(([id, z]) => (EXERCISES[id].fig = { ...EXERCISES[id].fig, z }));
 // Cámara a mano donde el ángulo automático no muestra bien el ejercicio: dominadas (tres cuartos de atrás), sumo (de costado y desde
 // arriba, para ver las rodillas abrirse) y peso muerto rumano (casi de perfil, para ver la bisagra de cadera).
@@ -494,10 +508,10 @@ const SLOTS = {
   gluteo: { name: 'Glúteo', ex: ['hip_thrust', 'puente', 'puente_bw'] },
   gemelos: { name: 'Gemelos', ex: ['gemelos_1pierna'] },
   lateral: { name: 'Lateral', ex: ['lateral', 'elev_frontal', 'elev_y_piso', 'elev_t_piso'] },
-  deltoides_post: { name: 'Deltoides posterior', ex: ['face_pull', 'pajaros', 'rot_ext_banda', 'elev_t_piso', 'elev_y_piso', 'remo_toalla'] },
+  deltoides_post: { name: 'Deltoides posterior', ex: ['face_pull', 'pajaros_sentado', 'pajaros', 'rot_ext_banda', 'elev_t_piso', 'elev_y_piso', 'remo_toalla'] },
   biceps: { name: 'Bíceps', ex: ['curl_martillo', 'curl_concentrado', 'curl_mesa', 'remo_toalla'] },
   triceps: { name: 'Tríceps', ex: ['triceps', 'patada_triceps', 'press_frances', 'fondos_silla', 'flex_cerradas'] },
-  abdominal: { name: 'Abdominal', ex: ['plancha', 'dead_bug'] },
+  abdominal: { name: 'Abdominal', ex: ['plancha', 'dead_bug', 'crunch_db'] },
   isometrico: { name: 'Isométrico', ex: ['remo_aros_iso', 'curl_iso', 'sentadilla_pared', 'iso_pared'] },
 };
 
@@ -559,7 +573,7 @@ const PLANS = {
         name: 'Día C', short: 'C',
         slots: [
           { slot: 'unilateral', sets: 3, ex: 'bulgara' }, { slot: 'empuje_inc', sets: 3, ex: 'flexiones' }, { slot: 'traccion_h', sets: 3, ex: 'remo_inclinado' },
-          { slot: 'bisagra', sets: 3, ex: 'pm_una_pierna' }, { slot: 'deltoides_post', sets: 3 }, { slot: 'abdominal', sets: 3, ex: 'dead_bug' },
+          { slot: 'bisagra', sets: 3, ex: 'pm_una_pierna' }, { slot: 'deltoides_post', sets: 3 }, { slot: 'abdominal', sets: 3, ex: 'crunch_db' },
         ],
       },
     ],

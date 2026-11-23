@@ -2,7 +2,7 @@
 // (IndexedDB). Los identificadores internos siguen siendo "tendon-fuerte" para no perder los datos ya guardados.
 // Protocolo de tendones del video de Jeremy Ethier con Keith Baar y Coach Q; reglas en logic.js, bocetos en figures.js.
 
-const APP_VERSION = '1.33.0';
+const APP_VERSION = '1.34.0';
 const DAY_NAMES = { lu: 'Lu', ma: 'Ma', mi: 'Mi', ju: 'Ju', vi: 'Vi', sa: 'Sá', do: 'Do' };
 const SIDES = { der: 'derecha', izq: 'izquierda', ambos: 'ambos lados' };
 const REST_SECS = 90, ISO_REST = 60;
@@ -75,12 +75,15 @@ function withDefaults(d) {
   out.plan = { ...out.plan, pos: next === 'B' ? 1 : 0, since: firstWorkout(d.sessions) };
   return out;
 }
-// v1.33.0: a lo sumo un ejercicio de torso inclinado sin apoyo por día. Las rutinas guardadas (o restauradas de una
-// copia anterior) se rearman una vez; lo que elegiste vos (fijado) y tus ejercicios propios quedan igual.
-function fixBent() {
-  if (S.fix?.bent) return false;
+// Cambios de los planes que rearman las rutinas guardadas (o restauradas de una copia anterior) una sola vez;
+// lo que elegiste vos (fijado) y tus ejercicios propios quedan igual.
+// 1 (v1.33.0): a lo sumo un ejercicio de torso inclinado sin apoyo por día.
+// 2 (v1.34.0): pájaros sentado y crunch con mancuerna en vez de los de peso corporal que se sentían poco.
+const ROUTINE_REV = 2;
+function refreshRoutines() {
+  if ((S.fix?.rev ?? (S.fix?.bent ? 1 : 0)) >= ROUTINE_REV) return false;
   for (const [id, r] of Object.entries(S.routine)) if (PLANS[id] && r?.length === PLANS[id].days.length) S.routine[id] = refreshUnpinned(PLANS[id], r, S.equip, engineOpts());
-  S.fix = { ...S.fix, bent: true };
+  S.fix = { rev: ROUTINE_REV };
   return true;
 }
 let saving = Promise.resolve();
@@ -1888,7 +1891,7 @@ function onbNext() {
   if (activeZones().length) S.painMode = onbCare;
   // La rutina se arma con el equipo elegido en el alta, y el plan (con su rampa de entrada) empieza hoy.
   resetRoutine(); S.plan.pos = 0; S.plan.since = today();
-  S.onboarded = true; S.seenVersion = APP_VERSION; S.fix = { ...S.fix, bent: true }; persist();
+  S.onboarded = true; S.seenVersion = APP_VERSION; S.fix = { rev: ROUTINE_REV }; persist();
   navigator.storage?.persist?.();
   $('onb').close(); render();
 }
@@ -1929,7 +1932,7 @@ async function importData(file) {
     const n = d.sessions.length;
     if (!await ask({ title: '¿Restaurar esta copia?', text: `Tus datos de este teléfono se reemplazan por los de la copia (${n === 1 ? '1 sesión' : `${n} sesiones`}). Lo que anotaste después de guardarla se pierde.`, keep: 'Mantener mis datos', go: 'Restaurar copia' })) return;
     // Desde la bienvenida también se restaura: la copia trae el perfil, así que el alta se cierra.
-    clearLive(); S = withDefaults(d); S.onboarded = true; S.seenVersion = APP_VERSION; fixBent(); applyTheme(); await persist();
+    clearLive(); S = withDefaults(d); S.onboarded = true; S.seenVersion = APP_VERSION; refreshRoutines(); applyTheme(); await persist();
     if ($('onb').open) $('onb').close();
     render(); toast('Copia restaurada.');
   } catch (e) { toast('No se pudo leer el archivo: ' + e.message); }
@@ -2157,7 +2160,7 @@ window.addEventListener('appinstalled', () => { installEvt = null; toast('¡App 
 (async () => {
   try { const d = await db.get('data'); if (d) S = withDefaults(d); } catch (e) { toast('No se pudo abrir la base de datos: ' + e.message); }
   try { if (S.onboarded) LIVE = reviveLive(await db.get('live')); } catch {}
-  if (S.onboarded && fixBent()) persist();
+  if (S.onboarded && refreshRoutines()) persist();
   applyTheme();
   if (!S.onboarded || !S.seenVersion) { S.seenVersion = S.onboarded ? '1.2.0' : APP_VERSION; }   // quien ya usaba la app ve las novedades nuevas
   render();

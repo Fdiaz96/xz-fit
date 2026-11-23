@@ -281,8 +281,8 @@ for (const id of ['fb3', 'tp4', 'gr5', 'fb1', 'ppl6']) {
 // Zona lumbar: ningún día de ningún plan junta dos ejercicios de torso inclinado sin apoyo (con cualquier equipo).
 for (const e of ['defEq', 'fullEq', '{ ...defEq, db: null, kb: [12] }', '{ ...defEq, db: null }'])
   ok(L(`Object.values(PLANS).every((p) => resolvePlan(p, ${e}).every((d) => d.filter((it) => isBent(it.ex)).length <= 1))`), `ningún día junta dos ejercicios de torso inclinado (${e})`);
-eq(L('resolvePlan(PLANS.fb3, defEq)[2].map((it) => it.ex)'), ['bulgara', 'flexiones', 'remo_silla', 'pm_una_pierna', 'elev_t_piso', 'dead_bug'], 'fb3 Día C con mancuernas: remo en silla y elevaciones en T en vez de remo inclinado y pájaros');
-eq(L('resolveSlot("deltoides_post", defEq, { avoidBent: true, exclude: ["elev_t_piso", "elev_y_piso", "remo_toalla"] })'), 'pajaros', 'si el hueco no tiene otro posible, usa igual el de torso inclinado');
+eq(L('resolvePlan(PLANS.fb3, defEq)[2].map((it) => it.ex)'), ['bulgara', 'flexiones', 'remo_silla', 'pm_una_pierna', 'pajaros_sentado', 'crunch_db'], 'fb3 Día C con mancuernas: remo en silla, pájaros sentado y crunch con mancuerna (con peso y sin cargar la zona lumbar)');
+eq(L('resolveSlot("deltoides_post", defEq, { avoidBent: true, exclude: ["pajaros_sentado", "elev_t_piso", "elev_y_piso", "remo_toalla"] })'), 'pajaros', 'si el hueco no tiene otro posible, usa igual el de torso inclinado');
 eq(L('PLANS.fb2.name'), 'Full body 2 días', 'nombre de fb2');
 eq(L('PLANS.fb2.days.map((d) => d.name)'), ['Día A', 'Día B'], 'fb2 tiene los días A y B');
 ok(L('PLANS.fb2.days.every((d) => d.slots.length === 6 && d.slots.every((s) => s.sets === 3))'), 'fb2: 6 huecos por día, 3 series cada uno');
@@ -321,7 +321,8 @@ eq(L('resolveSlot("empuje_h", fullEq)'), 'press_banco', 'resolveSlot con todo el
 eq(L('resolveSlot("empuje_h", defEq)'), 'press_suelo', 'resolveSlot sin banco: saltea press en banco');
 eq(L('resolveSlot("deltoides_post", noDb, { getEx: noBwEx })'), null, 'resolveSlot sin banda ni mancuernas ni peso corporal: ningún posible → null');
 eq(L('resolveSlot("deltoides_post", noDb)'), 'elev_t_piso', 'resolveSlot sin banda ni mancuernas: el de peso corporal');
-eq(L('resolveSlot("deltoides_post", defEq)'), 'pajaros', 'resolveSlot sin banda: pájaros con mancuernas');
+eq(L('resolveSlot("deltoides_post", defEq)'), 'pajaros_sentado', 'resolveSlot sin banda: pájaros sentado con mancuernas (pecho apoyado en los muslos)');
+ok(!L('isBent("pajaros_sentado")') && L('isBent("pajaros")'), 'pájaros sentado no cuenta como torso inclinado sin apoyo; los de pie sí');
 eq(L('resolveSlot("empuje_h", defEq, { bw: true })'), 'flexiones', 'bw: saltea mancuernas y da peso corporal');
 eq(L('resolveSlot("lateral", fullEq, { bw: true })'), 'elev_y_piso', 'bw con todo el equipo: el primero sin material');
 eq(L('resolveSlot("lateral", fullEq, { bw: true, getEx: noBwEx })'), null, 'bw en un hueco sin peso corporal → null');
