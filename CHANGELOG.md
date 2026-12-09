@@ -2,6 +2,11 @@
 
 Todos los cambios de XZ Fit, del más nuevo al más viejo.
 
+## 1.35.0 — Pesos fijos y tríceps a una mano
+
+- **Mancuerna regulable con pesos fijos:** en Ajustes → Equipo, si tu mancuerna es de dial o selector, activás «Es regulable con pesos fijos» y escribís los pesos que marca (por ejemplo 2,5; 3,5; 4,5; 9). La app sugiere, sube y baja solo entre esos pesos.
+- Ejercicio nuevo: **extensión de tríceps a una mano sobre la cabeza**. Disponible en el hueco de tríceps desde Editar rutina; el peso anotado es el de una mano.
+
 ## 1.34.0 — Día C con mancuernas
 
 - Dos ejercicios nuevos con dibujo: **pájaros sentado** (pecho apoyado sobre los muslos, una mancuerna en cada mano) y **crunch con mancuerna** (boca arriba, la mancuerna contra el pecho). Los dos llevan peso, así que suben con la doble progresión, y ninguno carga la zona lumbar.

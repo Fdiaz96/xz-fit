@@ -160,6 +160,11 @@ const EXERCISES = {
     cues: ['Una mancuerna con las dos manos sobre la cabeza.', 'Bajala detrás de la cabeza doblando solo los codos.'],
     fig: { a: { ...STAND, E1: [109, 22], W1: [108, -3] }, b: { E1: [109, 22], W1: [90, 36] }, props: [{ t: 'db', at: 'W1' }] },
   },
+  triceps_una: {
+    name: 'Extensión de tríceps a una mano sobre la cabeza', kind: 'peso', impl: 'db', ratio: 0.08, cat: 'brazos', tag: ['codo_med', 'hombro'],
+    cues: ['Una mancuerna en una mano, brazo estirado sobre la cabeza. La otra mano sostiene el codo.', 'Bajala detrás de la cabeza doblando solo el codo, que apunta al techo.', 'Hacé todas las series de un brazo y después las del otro. El peso es el de una mano.'],
+    fig: { a: { ...STAND, E1: [109, 22], W1: [108, -3] }, b: { E1: [109, 22], W1: [90, 36] }, props: [{ t: 'db', at: 'W1' }] },
+  },
   // Variantes amables (modo dolor)
   remo_aros_iso: {
     name: 'Remo isométrico en aros', kind: 'iso', impl: 'rings', tag: ['codo_lat', 'muneca'],
@@ -449,7 +454,7 @@ Object.entries({
   'back biceps': ['remo_silla', 'remo_inclinado', 'remo_aros', 'remo_aros_iso', 'dominadas', 'remo_toalla', 'remo_mesa'],
   'hams glutes lumbar': ['rdl', 'pm_una_pierna'], 'glutes hams': ['swing', 'puente', 'hip_thrust', 'puente_bw', 'puente_1pierna'], abs: ['plancha', 'dead_bug', 'crunch_db'],
   'delt triceps': ['press_hombros', 'pica'], 'biceps forearm': ['curl_martillo'], biceps: ['curl_iso', 'curl_concentrado', 'curl_mesa'],
-  triceps: ['triceps', 'patada_triceps', 'press_frances', 'fondos_silla'], 'delt back': ['face_pull', 'pajaros_sentado', 'pajaros', 'elev_y_piso', 'elev_t_piso'], 'back chest': ['pullover'],
+  triceps: ['triceps', 'triceps_una', 'patada_triceps', 'press_frances', 'fondos_silla'], 'delt back': ['face_pull', 'pajaros_sentado', 'pajaros', 'elev_y_piso', 'elev_t_piso'], 'back chest': ['pullover'],
 }).forEach(([m, ids]) => ids.forEach((id) => (EXERCISES[id].mus = m.split(' '))));
 
 // Rango de repeticiones de la doble progresión según el tipo de ejercicio (Mono Culturista). Sin dato, logic.js usa [8, 12].
@@ -459,7 +464,7 @@ Object.entries({
   compuesto: ['goblet', 'sumo_kb', 'press_suelo', 'press_banco', 'flexiones', 'press_hombros', 'remo_silla', 'remo_aros', 'remo_inclinado',
     'dominadas', 'rdl', 'swing', 'pm_una_pierna', 'zancada', 'bulgara', 'hip_thrust', 'puente',
     'pica', 'flex_declinadas', 'flex_cerradas', 'fondos_silla', 'remo_toalla', 'remo_mesa'],
-  aislamiento: ['curl_martillo', 'curl_concentrado', 'triceps', 'patada_triceps', 'press_frances', 'pullover', 'elev_frontal', 'gemelos_1pierna', 'curl_mesa'],
+  aislamiento: ['curl_martillo', 'curl_concentrado', 'triceps', 'triceps_una', 'patada_triceps', 'press_frances', 'pullover', 'elev_frontal', 'gemelos_1pierna', 'curl_mesa'],
   abdominal: ['crunch_db'],
   deltoides: ['lateral', 'face_pull', 'pajaros_sentado', 'pajaros', 'rot_ext_banda', 'elev_y_piso', 'elev_t_piso'],
   // Sin peso, las piernas necesitan más repeticiones para llegar cerca del fallo.
@@ -510,7 +515,7 @@ const SLOTS = {
   lateral: { name: 'Lateral', ex: ['lateral', 'elev_frontal', 'elev_y_piso', 'elev_t_piso'] },
   deltoides_post: { name: 'Deltoides posterior', ex: ['face_pull', 'pajaros_sentado', 'pajaros', 'rot_ext_banda', 'elev_t_piso', 'elev_y_piso', 'remo_toalla'] },
   biceps: { name: 'Bíceps', ex: ['curl_martillo', 'curl_concentrado', 'curl_mesa', 'remo_toalla'] },
-  triceps: { name: 'Tríceps', ex: ['triceps', 'patada_triceps', 'press_frances', 'fondos_silla', 'flex_cerradas'] },
+  triceps: { name: 'Tríceps', ex: ['triceps', 'triceps_una', 'patada_triceps', 'press_frances', 'fondos_silla', 'flex_cerradas'] },
   abdominal: { name: 'Abdominal', ex: ['plancha', 'dead_bug', 'crunch_db'] },
   isometrico: { name: 'Isométrico', ex: ['remo_aros_iso', 'curl_iso', 'sentadilla_pared', 'iso_pared'] },
 };

@@ -2,7 +2,7 @@
 // (IndexedDB). Los identificadores internos siguen siendo "tendon-fuerte" para no perder los datos ya guardados.
 // Protocolo de tendones del video de Jeremy Ethier con Keith Baar y Coach Q; reglas en logic.js, bocetos en figures.js.
 
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 const DAY_NAMES = { lu: 'Lu', ma: 'Ma', mi: 'Mi', ju: 'Ju', vi: 'Vi', sa: 'Sá', do: 'Do' };
 const SIDES = { der: 'derecha', izq: 'izquierda', ambos: 'ambos lados' };
 const REST_SECS = 90, ISO_REST = 60;
@@ -1741,7 +1741,9 @@ function equipFields(prefix = '') {
   return `<div class="tiles one">${tile('data-action="eq-bw"', bw, 'Solo peso corporal', bw ? 'Tu plan usa ejercicios sin material: sentadillas, flexiones, remo con toalla… Si conseguís algo, marcalo abajo.' : 'No tengo equipo: armá el plan con ejercicios sin material.')}</div>
   <h3 class="grp">Pesos libres</h3><div class="card">
     <label class="row tap"><div><h3>Mancuernas</h3>${e.db ? '' : '<p class="muted small" style="margin:0">No tengo</p>'}</div><span class="switch acc"><input type="checkbox" data-action="eq-db" ${e.db ? 'checked' : ''} aria-label="Tengo mancuernas"><i></i></span></label>
-    ${e.db && !e.db.plates?.on ? `<div class="grid3">${[['Más liviana', 'min', 0.5], ['Más pesada', 'max', 0.5], ['De a', 'step', 0.25]].map(([n, k, st]) => unitField(n, `inputmode="decimal" step="${st}" data-set="equip.db.${k}" value="${e.db[k]}"`, 'kg')).join('')}</div>` : ''}
+    ${e.db && !e.db.plates?.on && !e.db.fixed ? `<div class="grid3">${[['Más liviana', 'min', 0.5], ['Más pesada', 'max', 0.5], ['De a', 'step', 0.25]].map(([n, k, st]) => unitField(n, `inputmode="decimal" step="${st}" data-set="equip.db.${k}" value="${e.db[k]}"`, 'kg')).join('')}</div>` : ''}
+    ${e.db ? `<label class="row tap sub"><div><b>Es regulable con pesos fijos</b><br><span class="small muted">De dial o selector: escribís los pesos que marca y la app solo te sugiere esos.</span></div><span class="switch acc"><input type="checkbox" data-action="eq-fixed" ${e.db.fixed ? 'checked' : ''} aria-label="Mancuerna regulable con pesos fijos"><i></i></span></label>` : ''}
+    ${e.db?.fixed ? `<label class="field"><span>Los pesos que marca, separados por punto y coma</span><div class="unit"><input data-set="equip.db.list" ${prefix} inputmode="decimal" value="${kgList(e.db.list)}" placeholder="Ej.: 2,5; 4,5; 6,5; 9"><em>kg</em></div></label>${e.db.list?.length ? `<p class="small" style="margin:-4px 0 8px"><span class="muted">${e.db.list.length === 1 ? '1 peso' : `${e.db.list.length} pesos, de`}</span> <b class="num">${kgList([e.db.list[0]])}${e.db.list.length > 1 ? ` a ${kgList([e.db.list.at(-1)])}` : ''} kg</b></p>` : ''}` : ''}
     ${e.db ? `<label class="row tap sub"><div><b>Son de discos</b><br><span class="small muted">Cargás barra y discos: la app calcula los pesos posibles y qué poner de cada lado.</span></div><span class="switch acc"><input type="checkbox" data-action="eq-plates" ${e.db.plates?.on ? 'checked' : ''} aria-label="Mancuernas de discos"><i></i></span></label>` : ''}
     ${e.db?.plates?.on ? platesFields() : ''}
     <hr><h3>Pesas rusas</h3><label class="field"><span>Los pesos que tenés, separados por coma</span><div class="unit"><input data-set="equip.kb" ${prefix} value="${e.kb.join(', ')}" placeholder="Ej.: 12, 20"><em>kg</em></div></label></div>
@@ -1760,6 +1762,8 @@ function platesFields() {
     <p class="small" style="margin-top:8px"><span class="muted">Pesos posibles por mancuerna:</span> <b class="num">${steps.map((w) => String(w).replace('.', ',')).join(', ') || '—'}</b></p>
     <p class="faint small">Para el par se usan 4 discos iguales por cada uno que va de cada lado.</p>`;
 }
+// Lista de pesos con coma decimal: "2,5; 4,5; 9".
+const kgList = (ws = []) => ws.map((w) => String(w).replace('.', ',')).join('; ');
 const platesLabel = (w) => { const p = platesFor(S.equip, w); return !p ? '' : p.length ? p.map((x) => String(x).replace('.', ',')).join(' + ') + ' kg' : 'sin discos'; };
 
 // Instalar la app: botón en Android/Chrome (beforeinstallprompt) e instrucciones en iPhone.
@@ -1812,6 +1816,7 @@ function onSetField(el) {
   for (const [p, v] of still) { const x = field(p); if (x) { x.value = v; fieldMsg(x, checkField(p, v, S.equip).err); } }
   const now = field(path) || el;
   if (path === 'equip.kb') { now.value = r.v.join(', '); syncBwTile(); }
+  if (path === 'equip.db.list') now.value = kgList(r.v);
   if (r.note) fieldMsg(now, r.note, 'warn');
   else if (!inOnb) fieldMsg(now, 'Guardado ✓', 'ok');
   else fieldMsg(now);
@@ -2120,7 +2125,12 @@ document.addEventListener('change', (e) => {
   }
   if (a === 'eq-plates') {
     S.equip.db.plates ||= { bar: 2, items: [{ kg: 5, n: 4 }, { kg: 2.5, n: 4 }, { kg: 1.25, n: 4 }] };
-    S.equip.db.plates.on = el.checked; persist(); $('onb').open ? renderOnb() : render();
+    S.equip.db.plates.on = el.checked; if (el.checked) S.equip.db.fixed = false; persist(); $('onb').open ? renderOnb() : render();
+  }
+  if (a === 'eq-fixed') {
+    if (el.checked && !S.equip.db.list?.length) S.equip.db.list = weightSteps(S.equip, 'db');   // arranca con los pesos que ya usaba
+    S.equip.db.fixed = el.checked; if (el.checked && S.equip.db.plates) S.equip.db.plates.on = false;
+    persist(); $('onb').open ? renderOnb() : render();
   }
   if (el.dataset.plate) {
     const [i, k] = el.dataset.plate.split('.'), v = Number(String(el.value).replace(',', '.'));

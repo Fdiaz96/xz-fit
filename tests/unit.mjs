@@ -42,6 +42,11 @@ eq([...L('plateCombos(pl)').keys()].sort((a, b) => a - b), [2, 4.5, 7, 9.5, 12, 
 eq(L('plateCombos(pl).get(9.5)'), [2.5, 1.25], '9,5 kg = 2,5 + 1,25 por lado');
 ctx.eqp = { db: { min: 2, max: 24, step: 2, plates: { ...ctx.pl, on: true } }, kb: [] };
 eq(L('weightSteps(eqp, "db")').length, 8, 'con discos, los pasos salen de las combinaciones');
+eq(L('weightSteps({ db: { min: 2, max: 24, step: 2, fixed: true, list: [9, 2.5, 4.5] } }, "db")'), [2.5, 4.5, 9], 'regulable con pesos fijos: solo esos pesos, ordenados');
+eq(L('weightSteps({ db: { min: 2, max: 24, step: 2, fixed: false, list: [9, 2.5] } }, "db")').length, 12, 'con los pesos fijos apagados vuelve al rango');
+eq(L('checkField("equip.db.list", "2,5; 3,5; 11,5 24", {}).v'), [2.5, 3.5, 11.5, 24], 'lista de la mancuerna con coma decimal');
+eq(L('checkField("equip.db.list", "", {}).err'), 'Escribí al menos un peso', 'la lista no puede quedar vacía');
+eq(L('roundDown([2.5, 3.5, 4.5, 5.5, 6.5, 8, 9], 6)'), 5.5, 'un peso que no existe baja al anterior de la lista');
 eq(L('platesFor(eqp, 12)'), [5], '12 kg = un disco de 5 por lado');
 eq(L('platesFor({ db: { min: 2, max: 24, step: 2 } }, 12)'), null, 'sin modo discos no hay cálculo');
 ctx.pl8 = { bar: 2, items: [{ kg: 2.5, n: 8 }] };

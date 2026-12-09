@@ -18,6 +18,7 @@ const weekKey = (k) => { const d = parseDay(k); return addDays(k, -((d.getDay() 
 
 // ——— Equipo ———
 // Pesos disponibles para un implemento. db: { min, max, step } (por mancuerna); kb: lista de pesas rusas.
+// Mancuerna regulable con pesos fijos (de dial o selector): db.fixed = true y db.list = los pesos que marca.
 // Mancuernas de discos: db.plates = { bar, items: [{ kg, n }] } (n = discos de ese peso en total, para el par).
 // Cada mancuerna lleva lo mismo de cada lado, así que de cada disco se usan múltiplos de 4. Devuelve peso → discos por lado.
 function plateCombos(pl) {
@@ -39,6 +40,7 @@ const platesFor = (equip, w) => (equip.db?.plates?.on ? plateCombos(equip.db.pla
 // Máquinas propias: impl 'm:<id>' con su propio { min, max, step }.
 function weightSteps(equip, impl) {
   if (impl === 'kb') return [...(equip.kb || [])].sort((a, b) => a - b);
+  if (impl === 'db' && equip.db?.fixed && equip.db.list?.length) return [...equip.db.list].sort((a, b) => a - b);
   if (impl === 'db' && equip.db?.plates?.on) return [...plateCombos(equip.db.plates).keys()].sort((a, b) => a - b);
   const range = impl === 'db' ? equip.db : impl?.startsWith?.('m:') ? (equip.machines || []).find((m) => 'm:' + m.id === impl) : null;
   if (!range || !(range.step > 0)) return [];
@@ -484,19 +486,21 @@ function checkField(path, raw, equip) {
     if (!s) return path === 'profile.weight' ? { err: 'Poné tu peso' } : { v: '' };   // altura y edad son opcionales
     return n >= r[0] && n <= r[1] ? { v: s.replace(',', '.') } : { err: `Entre ${r[0]} y ${r[1]} ${r[2]}` };
   }
+  // Pesas rusas: enteros separados por coma. Lista de la mancuerna: acepta coma decimal (2,5; 4,5) separando con ; o espacios.
+  if (path === 'equip.kb' || path === 'equip.db.list') {
+    const v = [], bad = [];
+    for (const x of s.split(path === 'equip.kb' ? /[,;\s]+/ : /;|,(?!\d)|\s+/).filter(Boolean)) { const k = Number(x.replace(',', '.')); k > 0 ? v.push(k) : bad.push(x); }
+    const out = [...new Set(v)].sort((a, b) => a - b);
+    if (path === 'equip.db.list' && !out.length) return { err: 'Escribí al menos un peso' };
+    if (!bad.length) return { v: out };
+    return { v: out, note: `No entendimos ${bad.map((b) => `«${b}»`).join(', ')}: ${bad.length > 1 ? 'quedaron' : 'quedó'} afuera.` };
+  }
   if (path.startsWith('equip.db.')) {
     const k = path.slice(9), db = equip?.db || {};
     if (!(n > 0)) return { err: 'Tiene que ser mayor a 0' };
     if (k === 'min' && n > db.max) return { err: `Pasa la más pesada (${db.max} kg)` };
     if (k === 'max' && n < db.min) return { err: `Menos que la más liviana (${db.min} kg)` };
     return { v: n };
-  }
-  if (path === 'equip.kb') {
-    const v = [], bad = [];
-    for (const x of s.split(/[,;\s]+/).filter(Boolean)) { const k = Number(x.replace(',', '.')); k > 0 ? v.push(k) : bad.push(x); }
-    v.sort((a, b) => a - b);
-    if (!bad.length) return { v };
-    return { v, note: `No entendimos ${bad.map((b) => `«${b}»`).join(', ')}: ${bad.length > 1 ? 'quedaron' : 'quedó'} afuera.` };
   }
   return { v: raw };
 }
