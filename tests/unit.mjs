@@ -515,5 +515,10 @@ eq(L('routineChanges([[{slot:"a",ex:"z"},fr[0][1],fr[0][2]], fr[1]], fr)'), [], 
 eq(L('routineChanges([[fr[0][0],fr[0][2],{slot:null,ex:"c_1",pinned:true}], fr[1]], fr)'), [{ day: 0, kind: 'add', to: 'c_1' }, { day: 0, kind: 'del', from: 'x2' }], 'sumar uno propio y sacar otro');
 eq(L('routineChanges([[fr[0][1],fr[0][0],fr[0][2]], fr[1]], fr)'), [{ day: 0, kind: 'order' }], 'solo cambiar el orden');
 
+ctx.ses = [{ type: 'entreno', date: '2026-12-09', items: [{ ex: 'remo_silla', sets: [{ w: 18, reps: 9 }] }] }, { type: 'rehab', date: '2026-12-08', items: [] },
+  { type: 'entreno', date: '2026-12-02', items: [{ ex: 'goblet', sets: [{ w: 12, reps: 11 }, { w: 12, reps: 0 }] }] }];
+eq(L('lastSets(ses, "goblet")'), { date: '2026-12-02', sets: [{ w: 12, reps: 11 }] }, 'la vez anterior de un ejercicio, sin series vacías, de cualquier día');
+eq(L('lastSets(ses, "rdl")'), null, 'sin registros no hay vez anterior');
+
 console.log(failures ? `\n${failures} fallaron` : '\nTodo OK');
 process.exit(failures ? 1 : 0);

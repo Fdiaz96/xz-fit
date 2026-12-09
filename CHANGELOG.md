@@ -2,6 +2,10 @@
 
 Todos los cambios de XZ Fit, del más nuevo al más viejo.
 
+## 1.36.0 — La vez anterior en el entreno
+
+- En el entreno, cada ejercicio muestra **la vez anterior**: la fecha, el peso y las repeticiones de cada serie de la última vez que lo hiciste, en cualquier día del plan.
+
 ## 1.35.0 — Pesos fijos y tríceps a una mano
 
 - **Mancuerna regulable con pesos fijos:** en Ajustes → Equipo, si tu mancuerna es de dial o selector, activás «Es regulable con pesos fijos» y escribís los pesos que marca (por ejemplo 2,5; 3,5; 4,5; 9). La app sugiere, sube y baja solo entre esos pesos.

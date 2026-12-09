@@ -400,6 +400,17 @@ function sessionWeeks(sessions) {
   }
   return out;
 }
+// La última vez que se hizo un ejercicio (cualquier día del plan), con las series anotadas, o null.
+// sessions va de la más nueva a la más vieja.
+function lastSets(sessions, id) {
+  for (const s of sessions) {
+    if (s.type !== 'entreno') continue;
+    const it = (s.items || []).find((x) => x.ex === id);
+    const sets = it?.sets.filter((x) => x.reps > 0 || x.secs > 0) || [];
+    if (sets.length) return { date: s.date, sets };
+  }
+  return null;
+}
 // La vez anterior que se hizo el mismo día del plan (o la misma plantilla en sesiones viejas), para comparar.
 function prevSameDay(sessions, s) {
   const i = sessions.indexOf(s);

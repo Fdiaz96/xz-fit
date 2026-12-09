@@ -1,17 +1,17 @@
 # Graph Report - TendonApp  (2026-12-09)
 
 ## Corpus Check
-- 63 files · ~133,906 words
+- 63 files · ~134,247 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: (none) 11, .log 1, .woff2 1)
 
 ## Summary
-- 877 nodes · 1822 edges · 59 communities (56 shown, 3 thin omitted)
+- 879 nodes · 1826 edges · 61 communities (58 shown, 3 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 118 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bc8d2540`
+- Built from commit: `47c966c2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,11 +31,11 @@
 - Shell HTML, PWA y fuente
 - Reglas de negocio y calibración
 - Huecos y posibilidad por equipo
-- setDone
+- UX 1: la calibración se explica una sola vez en la sesión
 - Bucle de entreno y release 1.15
 - Modo dolor y README
 - Historial de versiones
-- renderHome
+- today
 - Sincronización de rutina
 - Animación por ángulos
 - Reglas graphify (CLAUDE.md)
@@ -57,6 +57,7 @@
 - Render all EXERCISES via figureSVG into grid
 - renderHome
 - UX 8: zonas con dolor con el mismo componente que el alta
+- UX 3: "Hoy no puedo" como acción secundaria
 - Barrido de UX (2026-10-27): índice y reglas comunes
 - UX 4: el primer día no recibe al usuario con "día de descanso"
 - render
@@ -64,15 +65,16 @@
 - UX 13: textos sin jerga ni cadenas con puntos medios
 - saveV114
 - addDays
+- UX 10: pesos con unidad y coherentes entre inicio y Entreno
 - daysBetween
 - UX 7: Historial ordenado por entreno y con vacíos útiles
 - resolveSlot
 - UX 6: la pestaña Tendones solo cuando importa
 - isoAdjust
-- renderHome
+- esc
 - UX 5: explicar "al 60 %" y "a calibrar"
 - UX 9: el botón de fase invita a avanzar solo cuando corresponde
-- startWorkout
+- renderRehab
 - Feedback de uso (agentes como usuarios)
 - v1.0.0 First version (PWA, IndexedDB, A/B full body, pain mode)
 
@@ -86,7 +88,7 @@
 7. `today()` - 25 edges
 8. `getEx()` - 24 edges
 9. `persist()` - 22 edges
-10. `renderWorkout()` - 20 edges
+10. `renderWorkout()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Dónde` --references--> `toast()`  [INFERRED]
@@ -117,11 +119,11 @@
 - **Plans of the 'planes de entrenamiento' roadmap built on the plan engine** — _specs_tasks_done_motor_de_planes_feature_plans_fb2, _specs_tasks_draft_plan_full_body_3_dias_feature_fb3, _specs_tasks_draft_plan_torso_pierna_4_dias_feature_tp4, _specs_tasks_draft_plan_empuje_traccion_4_dias_feature_et4, _specs_tasks_draft_plan_grupos_5_dias_feature_gr5, _specs_tasks_draft_plan_isometricos_feature_iso [INFERRED 0.95]
 - **Exportaciones via shareFile (Web Share o descarga)** — _specs_tasks_done_datos_locales_copia_feature_backup_restore, _specs_tasks_done_informe_fisio_feature_physio_report, _specs_tasks_done_recordatorios_calendario_feature_ics_calendar [INFERRED 0.95]
 
-## Communities (59 total, 3 thin omitted)
+## Communities (61 total, 3 thin omitted)
 
 ### Community 0 - "renderOnb"
-Cohesion: 0.12
-Nodes (33): activeZones(), applyChoice(), cardDay(), choiceDay(), choiceMissing(), choicePlan(), currentChoice(), dayHint() (+25 more)
+Cohesion: 0.13
+Nodes (27): applyChoice(), backupAge(), backupDue(), cardDay(), choiceDay(), choicePlan(), currentChoice(), dayHint() (+19 more)
 
 ### Community 1 - "Specs de features (datos, editor, calor)"
 Cohesion: 0.05
@@ -179,9 +181,9 @@ Nodes (11): calibrate() range centre + RIR 2, Reglas de negocio (logic.js), Cons
 Cohesion: 0.22
 Nodes (9): resolveSlot(), Codebase Impact Analysis: Motor de planes, Current A/B flow to replace (planFor(tpl), syncBudget, plan.next), implFor (possibility test), New flow PLANS -> routine -> resolveDay -> setsFor -> nextDay, Slot candidate exercises table, Motor de planes section of logic.js, Equipment rules (weightSteps, plateCombos, implFor) (+1 more)
 
-### Community 15 - "setDone"
-Cohesion: 0.26
-Nodes (13): barCount(), cue(), endHold(), overlayHost(), rehabGo(), rehabSkip(), rehabTick(), setDone() (+5 more)
+### Community 15 - "UX 1: la calibración se explica una sola vez en la sesión"
+Cohesion: 0.33
+Nodes (5): Criterios de aceptación, Dónde, Problema, Propuesta, UX 1: la calibración se explica una sola vez en la sesión
 
 ### Community 16 - "Bucle de entreno y release 1.15"
 Cohesion: 0.22
@@ -195,9 +197,9 @@ Nodes (6): v1.14.1 New URL fdiaz96.github.io/xz-fit, README.md XZ Fit, Jeremy Et
 Cohesion: 0.14
 Nodes (13): CHANGELOG.md (XZ Fit), Pinned exercise swap in routine editor, v1.12.0 Isometric 3D illustrations with depth sorting, v1.14.0 Rename to XZ Fit, new logo, animated thumbnails, v1.15.0 Plan engine: Full body 2 days with rotation, v1.16.0 Hoy no puedo (session-only exercise swap), v1.1.0 AI-generated vector illustrations, v1.2.0 Custom machines, editable routine, custom exercises (+5 more)
 
-### Community 19 - "renderHome"
-Cohesion: 0.19
-Nodes (15): altEx(), customFig(), engineOpts(), freshRoutine(), getEx(), guessFor(), keptChanges(), noticeText() (+7 more)
+### Community 19 - "today"
+Cohesion: 0.11
+Nodes (30): altEx(), customFig(), engineOpts(), exOptions(), fmtDate(), freshRoutine(), getEx(), guessFor() (+22 more)
 
 ### Community 20 - "Sincronización de rutina"
 Cohesion: 0.40
@@ -256,20 +258,24 @@ Cohesion: 0.33
 Nodes (5): Criterios de aceptación, Dónde, Problema, Propuesta, UX 2: el campo de reps no parece cargado
 
 ### Community 37 - "app.js"
-Cohesion: 0.07
-Nodes (42): applyTheme(), clearLive(), DAY_NAMES, db, DEFAULT(), discardLive(), endWorkout(), EQUIP_NAMES (+34 more)
+Cohesion: 0.08
+Nodes (45): barCount(), coveredControls(), cue(), DAY_NAMES, dayItems(), db, endHold(), EQUIP_NAMES (+37 more)
 
 ### Community 38 - "Render all EXERCISES via figureSVG into grid"
 Cohesion: 0.29
 Nodes (7): animaciones.html (temporary animation review page), CAM, EXERCISES, figureSVG, Render all EXERCISES via figureSVG into grid, MUSCLE_NAMES, v1.13.1 Temporary animation test page
 
 ### Community 39 - "renderHome"
-Cohesion: 0.18
-Nodes (18): backupAge(), backupDue(), bodyPart(), forZones(), homeWeek(), loadTag(), loadText(), nextTrainWhen() (+10 more)
+Cohesion: 0.12
+Nodes (32): activeZones(), answerCheck(), bodyPart(), fmtDateLong(), fmtKg(), forZones(), homeWeek(), lastLine() (+24 more)
 
 ### Community 40 - "UX 8: zonas con dolor con el mismo componente que el alta"
-Cohesion: 0.40
-Nodes (4): Criterios de aceptación, Problema, Propuesta, UX 8: zonas con dolor con el mismo componente que el alta
+Cohesion: 0.32
+Nodes (7): tile(), weightModeFields(), Criterios de aceptación, Dónde, Problema, Propuesta, UX 8: zonas con dolor con el mismo componente que el alta
+
+### Community 41 - "UX 3: "Hoy no puedo" como acción secundaria"
+Cohesion: 0.33
+Nodes (5): Criterios de aceptación, Dónde, Problema, Propuesta, UX 3: "Hoy no puedo" como acción secundaria
 
 ### Community 42 - "Barrido de UX (2026-10-27): índice y reglas comunes"
 Cohesion: 0.40
@@ -280,8 +286,8 @@ Cohesion: 0.33
 Nodes (5): Criterios de aceptación, Dónde, Problema, Propuesta, UX 4: el primer día no recibe al usuario con "día de descanso"
 
 ### Community 44 - "render"
-Cohesion: 0.11
-Nodes (32): ask(), benchSwap(), calmMotion(), coveredControls(), dayItems(), deleteExForm(), exportData(), filterPicker() (+24 more)
+Cohesion: 0.12
+Nodes (35): applyTheme(), benchSwap(), choiceMissing(), clearLive(), DEFAULT(), deleteExForm(), discardLive(), endWorkout() (+27 more)
 
 ### Community 45 - "guessWeight"
 Cohesion: 0.26
@@ -298,6 +304,10 @@ Nodes (5): bootSaved(), buildV114(), putData(), saveV114(), wipeDb()
 ### Community 48 - "addDays"
 Cohesion: 0.17
 Nodes (16): activePlan(), addDays(), dayIndex(), dayKey(), isDayOf(), nextDay(), parseDay(), pendingChecks() (+8 more)
+
+### Community 49 - "UX 10: pesos con unidad y coherentes entre inicio y Entreno"
+Cohesion: 0.40
+Nodes (4): Criterios de aceptación, Problema, Propuesta, UX 10: pesos con unidad y coherentes entre inicio y Entreno
 
 ### Community 50 - "daysBetween"
 Cohesion: 0.20
@@ -319,21 +329,21 @@ Nodes (5): Criterios de aceptación, Dónde, Problema, Propuesta, UX 6: la pesta
 Cohesion: 0.67
 Nodes (4): isoAdjust(), progress(), stepDown(), stepUp()
 
-### Community 55 - "renderHome"
-Cohesion: 0.12
-Nodes (41): answerCheck(), confirmFinish(), confirmReset(), confirmWipe(), dlg(), esc(), exOptions(), finishWorkout() (+33 more)
+### Community 55 - "esc"
+Cohesion: 0.15
+Nodes (21): ask(), confirmFinish(), confirmReset(), confirmWipe(), dlg(), equipName(), esc(), implOptions() (+13 more)
 
 ### Community 56 - "UX 5: explicar "al 60 %" y "a calibrar""
-Cohesion: 0.06
-Nodes (24): Criterios de aceptación, Dónde, Problema, Propuesta, UX 1: la calibración se explica una sola vez en la sesión, Criterios de aceptación, Dónde, Problema (+16 more)
+Cohesion: 0.16
+Nodes (9): Criterios de aceptación, Problema, Propuesta, UX 5: explicar "al 60 %" y "a calibrar", Criterios de aceptación, Dónde, Problema, Propuesta (+1 more)
 
 ### Community 57 - "UX 9: el botón de fase invita a avanzar solo cuando corresponde"
 Cohesion: 0.40
 Nodes (4): Criterios de aceptación, Dónde, Problema, UX 9: el botón de fase invita a avanzar solo cuando corresponde
 
-### Community 58 - "startWorkout"
-Cohesion: 0.22
-Nodes (11): askPain(), closeRehab(), keepAwake(), lentoDoneRecently(), maintenanceItems(), rehabEx(), rehabItems(), rehabPain() (+3 more)
+### Community 58 - "renderRehab"
+Cohesion: 0.18
+Nodes (14): askPain(), calmMotion(), closeRehab(), keepAwake(), rehabDone(), rehabGo(), rehabNext(), rehabPain() (+6 more)
 
 ### Community 60 - "Feedback de uso (agentes como usuarios)"
 Cohesion: 0.20
@@ -345,7 +355,7 @@ Nodes (4): Pain mode (6 zones, 3 phases, 60% cap, gentle variants), v1.0.0 First
 
 ## Knowledge Gaps
 - **61 isolated node(s):** `Sugerencia de pasar a 3 dias (suggestThreeDays)`, `Eliminar sesion con Deshacer`, `Tarjeta de instalacion (beforeinstallprompt / iOS)`, `Service worker sw.js (red primero, cache tendon-v<version>)`, `Tema claro/oscuro (applyTheme, tf-theme)` (+56 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 283 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 284 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -358,8 +368,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `Sugerencia de pasar a 3 dias (suggestThreeDays)`, `Eliminar sesion con Deshacer`, `Tarjeta de instalacion (beforeinstallprompt / iOS)` to the rest of the system?**
   _61 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `renderOnb` be split into smaller, more focused modules?**
-  _Cohesion score 0.11931818181818182 - nodes in this community are weakly interconnected._
-- **Why does `getEx()` connect `renderHome` to `renderOnb`, `app.js`, `Pruebas e2e`, `renderHome`, `render`, `renderHome`?**
+  _Cohesion score 0.1282051282051282 - nodes in this community are weakly interconnected._
+- **Why does `getEx()` connect `today` to `renderOnb`, `Pruebas e2e`, `app.js`, `renderHome`, `esc`?**
   _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `toast()` (e.g. with `hideToast()` and `Dónde`) actually correct?**
   _`toast()` has 2 INFERRED edges - model-reasoned connections that need verification._

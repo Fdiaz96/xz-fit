@@ -313,6 +313,8 @@ button.warm-item.on .box { background: var(--acc); border-color: var(--acc); col
 
 /* Discos por lado */
 .plates { font-size: 13px; color: var(--acc-fg); margin: 2px 0 0; font-weight: 600; }
+.last { font-size: 13px; color: var(--muted); margin: 4px 0 0; line-height: 1.35; }
+.last b { display: block; color: var(--text); font-weight: 600; }
 .plate-row { display: grid; grid-template-columns: 1fr 1fr 40px; gap: 8px; align-items: end; }
 .plate-row button { height: 44px; border-radius: 10px; background: var(--card2); color: var(--danger); font-size: 18px; }
 
